@@ -28,6 +28,27 @@ function decorateApp(source) {
   addClass("<div className=\"fade-in\" style={{ maxWidth: 720, margin: '0 auto' }}>", 'cs-hero-copy');
   out = once(out, '{t.subtitle}\n          </p>', '{t.subtitle}\n          </p>\n          <cs-editorial-offer lang={uiLang} />', 'price and navigation');
   addClass("<div className=\"fade-in\" style={{ animationDelay: '0.15s', maxWidth: 900, margin: '48px auto 0', position: 'relative' }}>", 'cs-carousel');
+  // Carousel only: remove delayed state updates, preserve original photo paths and state.
+  const oldChange = `function changeHeroImage(updater) {
+    setHeroImageVisible(false);
+    setTimeout(() => {
+      setHeroImageIndex(updater);
+      setHeroImageVisible(true);
+    }, 280);
+  }`;
+  out = once(out, oldChange, `function changeHeroImage(updater) {
+    setHeroImageIndex(updater);
+    setHeroImageVisible(true);
+  }`, 'carousel state update');
+  out = once(out, 'src={HERO_IMAGES[heroImageIndex]} alt="Team planning content strategy together"', `src={HERO_IMAGES[heroImageIndex]} alt="Team planning content strategy together"
+              key={heroImageIndex}
+              className="cs-carousel-photo"
+              role="button" tabIndex={0} aria-label="Next photo (click image)"
+              onClick={() => changeHeroImage(i => (i + 1) % HERO_IMAGES.length)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); changeHeroImage(i => (i + 1) % HERO_IMAGES.length); } }}`, 'carousel photo click');
+  out = once(out, 'aria-label="Previous photo"', 'type="button" className="cs-carousel-arrow cs-carousel-prev" aria-label="Previous photo"', 'carousel previous arrow');
+  out = once(out, 'aria-label="Next photo"', 'type="button" className="cs-carousel-arrow cs-carousel-next" aria-label="Next photo"', 'carousel next arrow');
+  out = once(out, 'aria-label={`Show photo ${i + 1}`}', 'type="button" className="cs-carousel-dot" aria-pressed={i === heroImageIndex} aria-label={`Show photo ${i + 1}`}', 'carousel dot controls');
   const stats = "<div className=\"fade-in\" style={{ animationDelay: '0.3s', maxWidth: 680, margin: '0 auto', padding: '8px 0 40px' }}>";
   out = once(out, stats, '<cs-editorial-week lang={uiLang} />\n        ' + stats.replace('className="fade-in"', 'className="fade-in cs-stats"'), 'editorial week and stats');
   addClass("<div className=\"fade-in\" style={{ animationDelay: '0.4s', maxWidth: 720, margin: '0 auto', padding: '32px 0 60px', borderTop: `1px solid ${LINE}` }}>", 'cs-about');
@@ -53,6 +74,10 @@ function decorateHtml(html) {
   const lead='A week of ideas, considered per platform. For teams who plan with intention.</p>';
   out=once(out,lead,lead+'<cs-editorial-offer lang="en"></cs-editorial-offer>','offer prerender');
   addClass('<div class="fade-in" style="animation-delay: 0.15s; max-width: 900px; margin: 48px auto 0px; position: relative;">','cs-carousel');
+  out=once(out,'<img alt="Team planning content strategy together" src="/images/hero-team.jpg"','<img class="cs-carousel-photo" role="button" tabindex="0" aria-label="Next photo (click image)" alt="Team planning content strategy together" src="/images/hero-team.jpg"','carousel image prerender');
+  out=once(out,'<button aria-label="Previous photo"','<button type="button" class="cs-carousel-arrow cs-carousel-prev" aria-label="Previous photo"','carousel previous prerender');
+  out=once(out,'<button aria-label="Next photo"','<button type="button" class="cs-carousel-arrow cs-carousel-next" aria-label="Next photo"','carousel next prerender');
+  for(let i=1;i<=3;i++) out=once(out,`<button aria-label="Show photo ${i}"`,`<button type="button" class="cs-carousel-dot" aria-pressed="${i===1}" aria-label="Show photo ${i}"`,'carousel dot prerender '+i);
   const stats='<div class="fade-in" style="animation-delay: 0.3s; max-width: 680px; margin: 0px auto; padding: 8px 0px 40px;">';
   out=once(out,stats,'<cs-editorial-week lang="en"></cs-editorial-week>'+stats.replace('class="fade-in"','class="fade-in cs-stats"'),'week prerender');
   addClass('<div class="fade-in" style="animation-delay: 0.4s; max-width: 720px; margin: 0px auto; padding: 32px 0px 60px; border-top: 1px solid rgba(245, 241, 232, 0.12);">','cs-about');
