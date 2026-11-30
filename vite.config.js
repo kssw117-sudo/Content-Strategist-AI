@@ -1,6 +1,76 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig({
-  plugins: [react()],
-});
+// Apply only the visual additions to the known App.jsx and its prerendered HTML.
+// This keeps the original 25 dictionaries, all generator logic and state in App.jsx intact.
+// Every anchor is required to match exactly once. If App.jsx changes structurally,
+// the build stops with a clear message rather than silently breaking the interface.
+function once(source, before, after, label) {
+  const i = source.indexOf(before);
+  if (i < 0 || source.indexOf(before, i + before.length) !== -1) {
+    throw new Error(`[Editorial Studio] Expected exactly one anchor: ${label}. Review the visual integration before building.`);
+  }
+  return source.slice(0, i) + after + source.slice(i + before.length);
+}
+function decorateApp(source) {
+  let out = source;
+  const addClass = (anchor, name) => {
+    const next = anchor.includes('className="fade-in"')
+      ? anchor.replace('className="fade-in"', `className="fade-in ${name}"`)
+      : anchor.replace('<div ', `<div className="${name}" `);
+    out = once(out, anchor, next, name);
+  };
+  addClass("<div style={{ position: 'relative', padding: '24px 24px 0', textAlign: 'center', overflow: 'hidden' }}>", 'cs-editorial-hero');
+  addClass("<div style={{ display: 'flex', justifyContent: 'flex-end', maxWidth: 900, margin: '0 auto 40px' }}>", 'cs-editorial-nav');
+  const nav = `<div className="cs-editorial-nav" style={{ display: 'flex', justifyContent: 'flex-end', maxWidth: 900, margin: '0 auto 40px' }}>`;
+  out = once(out, nav, nav + '<a className="cs-brand-link" href="https://plainwork.website/">Plainwork</a>', 'brand link');
+  out = once(out, 'aria-label="How it works"', 'className="cs-help-trigger" aria-label="How it works"', 'original help button');
+  addClass("<div className=\"fade-in\" style={{ maxWidth: 720, margin: '0 auto' }}>", 'cs-hero-copy');
+  out = once(out, '{t.subtitle}\n          </p>', '{t.subtitle}\n          </p>\n          <cs-editorial-offer lang={uiLang} />', 'price and navigation');
+  addClass("<div className=\"fade-in\" style={{ animationDelay: '0.15s', maxWidth: 900, margin: '48px auto 0', position: 'relative' }}>", 'cs-carousel');
+  const stats = "<div className=\"fade-in\" style={{ animationDelay: '0.3s', maxWidth: 680, margin: '0 auto', padding: '8px 0 40px' }}>";
+  out = once(out, stats, '<cs-editorial-week lang={uiLang} />\n        ' + stats.replace('className="fade-in"', 'className="fade-in cs-stats"'), 'editorial week and stats');
+  addClass("<div className=\"fade-in\" style={{ animationDelay: '0.4s', maxWidth: 720, margin: '0 auto', padding: '32px 0 60px', borderTop: `1px solid ${LINE}` }}>", 'cs-about');
+  const studio = "<div style={{ maxWidth: 900, margin: '0 auto', padding: '0 24px 100px' }}>";
+  out = once(out, studio, studio.replace('<div ', '<div id="cs-studio" className="cs-studio" '), 'editor');
+  addClass("<div style={{ display: 'flex', gap: 0, marginBottom: 28, borderBottom: `1px solid ${LINE}` }}>", 'cs-mode-tabs');
+  const modeKey = 'key={m.value}\n              onClick={() => setMode(m.value)}';
+  out = once(out, modeKey, 'key={m.value}\n              data-cs-active={mode === m.value}\n              '+ 'aria-pressed={mode === m.value}\n              onClick={() => setMode(m.value)}', 'mode active state');
+  return "import './editorial-studio.css';\nimport './editorial-studio.js';\n" + out;
+}
+function decorateHtml(html) {
+  let out=html;
+  const addClass=(anchor,name)=>{
+    const next=anchor.includes('class="fade-in"')?anchor.replace('class="fade-in"',`class="fade-in ${name}"`):anchor.replace('<div ',`<div class="${name}" `);
+    out=once(out,anchor,next,name+' prerender');
+  };
+  addClass('<div style="position: relative; padding: 24px 24px 0px; text-align: center; overflow: hidden;">','cs-editorial-hero');
+  addClass('<div style="display: flex; justify-content: flex-end; max-width: 900px; margin: 0px auto 40px;">','cs-editorial-nav');
+  const nav = '<div class="cs-editorial-nav" style="display: flex; justify-content: flex-end; max-width: 900px; margin: 0px auto 40px;">';
+  out=once(out,nav,nav+'<a class="cs-brand-link" href="https://plainwork.website/">Plainwork</a>','brand link prerender');
+  out=once(out,'aria-label="How it works"','class="cs-help-trigger" aria-label="How it works"','help prerender');
+  addClass('<div class="fade-in" style="max-width: 720px; margin: 0px auto;">','cs-hero-copy');
+  const lead='A week of ideas, considered per platform. For teams who plan with intention.</p>';
+  out=once(out,lead,lead+'<cs-editorial-offer lang="en"></cs-editorial-offer>','offer prerender');
+  addClass('<div class="fade-in" style="animation-delay: 0.15s; max-width: 900px; margin: 48px auto 0px; position: relative;">','cs-carousel');
+  const stats='<div class="fade-in" style="animation-delay: 0.3s; max-width: 680px; margin: 0px auto; padding: 8px 0px 40px;">';
+  out=once(out,stats,'<cs-editorial-week lang="en"></cs-editorial-week>'+stats.replace('class="fade-in"','class="fade-in cs-stats"'),'week prerender');
+  addClass('<div class="fade-in" style="animation-delay: 0.4s; max-width: 720px; margin: 0px auto; padding: 32px 0px 60px; border-top: 1px solid rgba(245, 241, 232, 0.12);">','cs-about');
+  const studio='<div style="max-width: 900px; margin: 0px auto; padding: 0px 24px 100px;">';
+  out=once(out,studio,studio.replace('<div ','<div id="cs-studio" class="cs-studio" '),'studio prerender');
+  addClass('<div style="display: flex; gap: 0px; margin-bottom: 28px; border-bottom: 1px solid rgba(245, 241, 232, 0.12);">','cs-mode-tabs');
+  out=once(out,'<div class="cs-mode-tabs" style="display: flex; gap: 0px; margin-bottom: 28px; border-bottom: 1px solid rgba(245, 241, 232, 0.12);"><button ','<div class="cs-mode-tabs" style="display: flex; gap: 0px; margin-bottom: 28px; border-bottom: 1px solid rgba(245, 241, 232, 0.12);"><button data-cs-active="true" aria-pressed="true" ','selected mode prerender');
+  return out.replace('</head>','<link rel="stylesheet" href="/src/editorial-studio.css" />\n</head>');
+}
+function editorialStudio(){
+  return {
+    name:'plainwork-editorial-studio',
+    enforce:'pre',
+    transform(code,id){
+      if(!id.split('?')[0].replace(/\\/g,'/').endsWith('/src/App.jsx'))return null;
+      return {code:decorateApp(code),map:null};
+    },
+    transformIndexHtml:{order:'pre',handler:decorateHtml}
+  };
+}
+export default defineConfig({plugins:[editorialStudio(),react()]});
