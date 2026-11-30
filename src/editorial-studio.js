@@ -48,3 +48,22 @@ class EditorialWeek extends HTMLElement {
 }
 if(!customElements.get('cs-editorial-offer'))customElements.define('cs-editorial-offer',EditorialOffer);
 if(!customElements.get('cs-editorial-week'))customElements.define('cs-editorial-week',EditorialWeek);
+
+// V11 — educational visual only. Segments are categories, not measured proportions.
+const csPillars = [ ['Educational','#7A8B99'], ['Behind-the-scenes','#9B8AA8'], ['Social proof','#7FA88A'], ['Promotional','#C9A968'], ['Entertaining','#B98A6B'] ];
+class CSPillarWheel extends HTMLElement {
+ static observedAttributes=['heading','description','lang'];
+ connectedCallback(){this.render()}
+ attributeChangedCallback(){if(this.isConnected)this.render()}
+ render(){
+   const heading=this.getAttribute('heading')||'Pillars';
+   const description=this.getAttribute('description')||'';
+   this.innerHTML=`<section class="cs-framework"><div class="cs-framework-heading"><span class="cs-framework-kicker">PLAINWORK / 02</span><h2></h2><p></p></div><div class="cs-framework-body"><div class="cs-wheel"><svg viewBox="0 0 240 240" role="img" aria-label="Five content pillars">${csPillars.map(([name,color],i)=>{const a=-90+i*72;const pt=(r,d)=>[120+r*Math.cos(d*Math.PI/180),120+r*Math.sin(d*Math.PI/180)].map(n=>n.toFixed(2)).join(' ');return `<path data-pillar-segment="${i}" d="M ${pt(106,a-33)} A 106 106 0 0 1 ${pt(106,a+33)} L ${pt(77,a+33)} A 77 77 0 0 0 ${pt(77,a-33)} Z" fill="${color}"/><text x="${120+91*Math.cos(a*Math.PI/180)}" y="${124+91*Math.sin(a*Math.PI/180)}" text-anchor="middle" class="cs-wheel-index">0${i+1}</text>`}).join('')}<circle cx="120" cy="120" r="66" fill="none" stroke="#c9a968" stroke-opacity=".22"/><text class="cs-wheel-center" x="120" y="120" text-anchor="middle">360°</text><text class="cs-wheel-brand" x="120" y="138" text-anchor="middle">PLAINWORK</text></svg></div><div class="cs-pillar-list">${csPillars.map(([name,color],i)=>`<button type="button" data-pillar="${i}" aria-pressed="false" style="--pillar-color:${color}"><span class="cs-pillar-dot"></span><span class="cs-pillar-name">${name}</span><span class="cs-pillar-num">0${i+1}</span></button>`).join('')}</div></div></section>`;
+   this.querySelector('h2').textContent='05 / '+heading;
+   this.querySelector('.cs-framework-heading p').textContent=description;
+   const buttons=[...this.querySelectorAll('[data-pillar]')];
+   const activate=i=>{this.querySelectorAll('[data-pillar-segment]').forEach((el,j)=>el.classList.toggle('cs-highlight',i===j));buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));};
+   buttons.forEach((b,i)=>{b.addEventListener('click',()=>activate(i));b.addEventListener('pointerenter',()=>activate(i));b.addEventListener('focus',()=>activate(i));});
+ }
+}
+if(!customElements.get('cs-pillar-wheel'))customElements.define('cs-pillar-wheel',CSPillarWheel);
