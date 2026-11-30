@@ -44,3 +44,19 @@ cs-editorial-week{display:block;grid-column:1/-1;margin:38px 0 0;min-width:0;bac
 .cs-help-trigger{position:fixed!important;bottom:20px!important;right:20px!important;width:48px!important;height:48px!important;z-index:50!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;background:#c9a968!important;color:#0a0908!important;box-shadow:0 4px 14px #c9a96859!important;border:0!important;font-size:20px!important;cursor:pointer}.cs-help-trigger:focus-visible{outline:2px solid #f5f1e8;outline-offset:3px}
 @media(max-width:760px){.cs-editorial-hero{grid-template-columns:minmax(0,1fr);gap:0}.cs-carousel{aspect-ratio:1.42!important;padding:10px!important}.cs-carousel>div:first-child{width:33%!important;min-width:0!important;border-width:2px!important}.cs-carousel>div:first-child>button{width:20px!important;height:20px!important;font-size:14px!important}.cs-carousel>div:nth-child(2){min-height:19px;padding:4px 8px;margin-top:6px!important}.cs-brand-link{font-size:25px}.cs-help-trigger{right:16px!important;bottom:16px!important}}
 @media(prefers-reduced-motion:reduce){.cs-hero-copy .gold-line::after,.cs-week-heading>div::after{animation:none!important;transform:none}.cs-week-heading>div::after{background-position:50% 0}}
+
+/* V10 carousel hotfix — no changes to the editorial layout or editor. */
+.cs-carousel{z-index:2;pointer-events:auto!important}
+.cs-carousel>div:first-child{isolation:isolate;pointer-events:auto!important;flex-shrink:0}
+.cs-carousel>div:first-child>div,.cs-carousel::before,.cs-carousel::after{pointer-events:none!important}
+.cs-carousel>div:first-child .cs-carousel-photo{cursor:pointer;touch-action:manipulation;pointer-events:auto!important;animation:cs-original-photo-in .22s ease-out both}
+@keyframes cs-original-photo-in{from{opacity:.55}to{opacity:1}}
+.cs-carousel>div:first-child>button.cs-carousel-arrow{width:32px!important;height:32px!important;z-index:5!important;opacity:1!important;touch-action:manipulation;pointer-events:auto!important;color:#fff!important;box-shadow:0 1px 5px #0006;transition:background .15s ease!important}
+.cs-carousel>div:first-child>button.cs-carousel-arrow:hover{background:#0a0908e8!important;transform:translateY(-50%)!important}
+.cs-carousel>div:nth-child(2){z-index:6!important;padding:2px 6px!important;gap:2px!important;pointer-events:auto!important}
+.cs-carousel>div:nth-child(2)>button.cs-carousel-dot{width:28px!important;height:26px!important;min-height:26px!important;position:relative;display:grid;place-items:center;background:transparent!important;touch-action:manipulation;pointer-events:auto!important;transform:none!important}
+.cs-carousel-dot::after{content:'';display:block;width:6px;height:6px;border-radius:4px;background:#f5f1e880;transition:width .18s ease,background .18s ease;pointer-events:none}
+.cs-carousel-dot[aria-pressed='true']::after{width:20px;background:#c9a968}
+.cs-carousel-photo:focus-visible,.cs-carousel-arrow:focus-visible,.cs-carousel-dot:focus-visible{outline:2px solid #fff3cc!important;outline-offset:-2px!important}
+@media(max-width:760px){.cs-carousel>div:first-child>button.cs-carousel-arrow{width:28px!important;height:28px!important;font-size:17px!important}.cs-carousel>div:nth-child(2)>button.cs-carousel-dot{width:27px!important;height:27px!important;min-height:27px!important}}
+@media(prefers-reduced-motion:reduce){.cs-carousel .cs-carousel-photo{animation:none!important}.cs-carousel-dot::after{transition:none!important}}
