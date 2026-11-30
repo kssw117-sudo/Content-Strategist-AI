@@ -65,6 +65,13 @@ function decorateApp(source) {
   out = once(out, 'className="idea-row" style={{ animationDelay: `${i * 0.06}s`, padding:', 'className="idea-row cs-report-day" data-cs-number={String(i + 1).padStart(2, "0")} style={{ animationDelay: `${i * 0.06}s`, padding:', 'day cards');
   out = once(out, 'className="idea-row" style={{ animationDelay: `${i * 0.06}s`, display:', 'className="idea-row cs-photo-card" data-cs-number={String(i + 1).padStart(2, "0")} style={{ animationDelay: `${i * 0.06}s`, display:', 'photo cards');
   out = once(out, '<p style={{ fontSize: 12, color: plat ? PLATFORM_GOLD[plat.code] : GOLD,', '<p className="cs-report-tags" style={{ fontSize: 12, color: plat ? PLATFORM_GOLD[plat.code] : GOLD,', 'hashtag styling');
+  // V12: derive the chart from the existing results; do not alter generation or result state.
+  const resultList = '            {result.ideas.map((it, i) => {';
+  out = once(out, resultList, '            <cs-content-balance lang={uiLang} heading={t.statPillars} counts={JSON.stringify(PILLARS.map(p => result.ideas.filter(it => it.pillar === p).length))} total={result.ideas.length} />\n\n' + resultList, 'weekly content balance');
+  const photoList = '            {result.photoIdeas.map((it, i) => {';
+  out = once(out, photoList, '            <cs-content-balance lang={uiLang} heading={t.statPillars} counts={JSON.stringify(PILLARS.map(p => result.photoIdeas.filter(it => it.pillar === p).length))} total={result.photoIdeas.length} />\n\n' + photoList, 'photo content balance');
+  const footerAnchor = "<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 80, paddingTop: 32, borderTop: `1px solid ${LINE}` }}>";
+  out = once(out, footerAnchor, '<cs-studio-notes lang={uiLang} />\n        ' + footerAnchor, 'studio notes before footer');
   return "import './editorial-studio.css';\nimport './editorial-studio.js';\n" + out;
 }
 function decorateHtml(html) {
@@ -94,6 +101,8 @@ function decorateHtml(html) {
   addClass('<div style="display: flex; gap: 0px; margin-bottom: 28px; border-bottom: 1px solid rgba(245, 241, 232, 0.12);">','cs-mode-tabs');
   out=once(out,'<div class="cs-mode-tabs" style="display: flex; gap: 0px; margin-bottom: 28px; border-bottom: 1px solid rgba(245, 241, 232, 0.12);"><button ','<div class="cs-mode-tabs" style="display: flex; gap: 0px; margin-bottom: 28px; border-bottom: 1px solid rgba(245, 241, 232, 0.12);"><button data-cs-active="true" aria-pressed="true" ','selected mode prerender');
   out=once(out,'<cs-editorial-week lang="en"></cs-editorial-week>','<cs-editorial-week lang="en"></cs-editorial-week><cs-pillar-wheel lang="en" heading="Pillars" description="Educational, Behind-the-scenes, Social proof, Promotional, and Entertaining -- automatically balanced across your week."></cs-pillar-wheel>','pillar framework prerender');
+  const footerAnchor='<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 80px; padding-top: 32px; border-top: 1px solid rgba(245, 241, 232, 0.12);">';
+  out=once(out,footerAnchor,'<cs-studio-notes lang="en"></cs-studio-notes>'+footerAnchor,'studio notes prerender');
   return out.replace('</head>','<link rel="stylesheet" href="/src/editorial-studio.css" />\n</head>');
 }
 function editorialStudio(){
