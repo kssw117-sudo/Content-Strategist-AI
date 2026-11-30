@@ -57,6 +57,14 @@ function decorateApp(source) {
   addClass("<div style={{ display: 'flex', gap: 0, marginBottom: 28, borderBottom: `1px solid ${LINE}` }}>", 'cs-mode-tabs');
   const modeKey = 'key={m.value}\n              onClick={() => setMode(m.value)}';
   out = once(out, modeKey, 'key={m.value}\n              data-cs-active={mode === m.value}\n              '+ 'aria-pressed={mode === m.value}\n              onClick={() => setMode(m.value)}', 'mode active state');
+  // V11: decorative framework and result styling only; no state or data changes.
+  out = once(out, '<cs-editorial-week lang={uiLang} />', '<cs-editorial-week lang={uiLang} />\n        <cs-pillar-wheel lang={uiLang} heading={t.statPillars} description={t.descPillars} />', 'pillar framework');
+  out = once(out, '{result && result.ideas && (\n          <div style={{ marginTop: 48 }}>', '{result && result.ideas && (\n          <div className="cs-report cs-report-week" style={{ marginTop: 48 }}>', 'weekly report');
+  out = once(out, '{result && result.gap && (\n          <div style={{ marginTop: 48 }}>', '{result && result.gap && (\n          <div className="cs-report cs-report-gap" style={{ marginTop: 48 }}>', 'competitor report');
+  out = once(out, '{result && result.photoIdeas && (\n          <div style={{ marginTop: 48 }}>', '{result && result.photoIdeas && (\n          <div className="cs-report cs-report-photos" style={{ marginTop: 48 }}>', 'photo report');
+  out = once(out, 'className="idea-row" style={{ animationDelay: `${i * 0.06}s`, padding:', 'className="idea-row cs-report-day" data-cs-number={String(i + 1).padStart(2, "0")} style={{ animationDelay: `${i * 0.06}s`, padding:', 'day cards');
+  out = once(out, 'className="idea-row" style={{ animationDelay: `${i * 0.06}s`, display:', 'className="idea-row cs-photo-card" data-cs-number={String(i + 1).padStart(2, "0")} style={{ animationDelay: `${i * 0.06}s`, display:', 'photo cards');
+  out = once(out, '<p style={{ fontSize: 12, color: plat ? PLATFORM_GOLD[plat.code] : GOLD,', '<p className="cs-report-tags" style={{ fontSize: 12, color: plat ? PLATFORM_GOLD[plat.code] : GOLD,', 'hashtag styling');
   return "import './editorial-studio.css';\nimport './editorial-studio.js';\n" + out;
 }
 function decorateHtml(html) {
@@ -85,6 +93,7 @@ function decorateHtml(html) {
   out=once(out,studio,studio.replace('<div ','<div id="cs-studio" class="cs-studio" '),'studio prerender');
   addClass('<div style="display: flex; gap: 0px; margin-bottom: 28px; border-bottom: 1px solid rgba(245, 241, 232, 0.12);">','cs-mode-tabs');
   out=once(out,'<div class="cs-mode-tabs" style="display: flex; gap: 0px; margin-bottom: 28px; border-bottom: 1px solid rgba(245, 241, 232, 0.12);"><button ','<div class="cs-mode-tabs" style="display: flex; gap: 0px; margin-bottom: 28px; border-bottom: 1px solid rgba(245, 241, 232, 0.12);"><button data-cs-active="true" aria-pressed="true" ','selected mode prerender');
+  out=once(out,'<cs-editorial-week lang="en"></cs-editorial-week>','<cs-editorial-week lang="en"></cs-editorial-week><cs-pillar-wheel lang="en" heading="Pillars" description="Educational, Behind-the-scenes, Social proof, Promotional, and Entertaining -- automatically balanced across your week."></cs-pillar-wheel>','pillar framework prerender');
   return out.replace('</head>','<link rel="stylesheet" href="/src/editorial-studio.css" />\n</head>');
 }
 function editorialStudio(){
